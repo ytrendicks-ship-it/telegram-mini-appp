@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Stars Shop</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--tg-theme-bg-color, #1a1a2e); color: var(--tg-theme-text-color, #fff); font-family: -apple-system, sans-serif; padding: 16px; }
+        .btn { background: var(--tg-theme-button-color, #6c5ce7); color: var(--tg-theme-button-text-color, #fff); border: none; padding: 14px; border-radius: 10px; font-size: 15px; cursor: pointer; width: 100%; text-align: center; margin: 6px 0; }
+        .btn.gold { background: #fdcb6e; color: #333; }
+        .btn.green { background: #00b894; }
+        .btn.gray { background: #636e72; }
+        .back { background: transparent; border: 1px solid #6c5ce7; color: #6c5ce7; margin-top: 10px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        h2 { font-size: 20px; margin-bottom: 12px; color: #6c5ce7; }
+        input { background: #2d3436; border: 1px solid #6c5ce7; color: #fff; padding: 12px; border-radius: 10px; width: 100%; font-size: 16px; margin: 8px 0; }
+        .price { color: #fdcb6e; font-weight: bold; font-size: 18px; margin: 8px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Главное меню -->
+    <div class="section active" id="main">
+        <h2>💎 Premium Stars Shop</h2>
+        <p style="color:#999;margin-bottom:16px;">Магазин цифровых товаров</p>
+        <button class="btn gold" onclick="showSection('premium')">🌟 Telegram Premium</button>
+        <button class="btn" onclick="showSection('stars')">⭐️ Telegram Stars</button>
+        <button class="btn green" onclick="sendToBot('profile')">👤 Профиль</button>
+        <button class="btn green" onclick="sendToBot('balance')">💰 Баланс</button>
+        <button class="btn" onclick="sendToBot('history')">📦 История</button>
+        <button class="btn gray" onclick="sendToBot('about')">ℹ️ Информация</button>
+    </div>
+
+    <!-- Premium -->
+    <div class="section" id="premium">
+        <h2>🌟 Telegram Premium</h2>
+        <button class="btn gold" onclick="buy('prem_1','Premium 1 месяц',399)">🥉 1 месяц — 399₽</button>
+        <button class="btn gold" onclick="buy('prem_3','Premium 3 месяца',999)">🥈 3 месяца — 999₽</button>
+        <button class="btn gold" onclick="buy('prem_6','Premium 6 месяцев',1799)">🥇 6 месяцев — 1799₽</button>
+        <button class="btn gold" onclick="buy('prem_12','Premium 12 месяцев',2999)">👑 12 месяцев — 2999₽</button>
+        <button class="btn back" onclick="showSection('main')">🔙 Назад</button>
+    </div>
+
+    <!-- Stars -->
+    <div class="section" id="stars">
+        <h2>⭐️ Telegram Stars</h2>
+        <p>Введите количество (10-10000):</p>
+        <input type="number" id="starsAmount" placeholder="Например: 100" min="10" max="10000">
+        <p class="price" id="starsPrice">Цена: 0₽</p>
+        <button class="btn" onclick="buyStars()">Купить</button>
+        <button class="btn back" onclick="showSection('main')">🔙 Назад</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        // Расчет цены при вводе
+        document.getElementById('starsAmount').addEventListener('input', function() {
+            const amount = parseInt(this.value) || 0;
+            const price = Math.round(amount * 1.24);
+            document.getElementById('starsPrice').textContent = `Цена: ${price}₽`;
+        });
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function buy(productId, name, price) {
+            const data = JSON.stringify({ action: 'buy', product: productId, name: name, price: price });
+            tg.sendData(data);
+            tg.close();
+        }
+
+        function buyStars() {
+            const amount = parseInt(document.getElementById('starsAmount').value);
+            if (amount < 10 || amount > 10000) {
+                alert('Введите число от 10 до 10000');
+                return;
+            }
+            const price = Math.round(amount * 1.24);
+            const data = JSON.stringify({ action: 'buy_stars', amount: amount, price: price });
+            tg.sendData(data);
+            tg.close();
+        }
+
+        function sendToBot(action) {
+            tg.sendData(JSON.stringify({ action: action }));
+            tg.close();
+        }
+    </script>
+</body>
+</html>
